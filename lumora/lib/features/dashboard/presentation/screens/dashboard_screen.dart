@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../onboarding/presentation/widgets/animated_background.dart';
 import '../widgets/focus_timer_card.dart';
 import '../widgets/hud_header.dart';
@@ -19,15 +18,15 @@ class DashboardScreen extends ConsumerWidget {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // ── Ambient AMOLED glow background (shared with onboarding) ─────
+          // ── Ambient AMOLED glow background ──────────────────────────────
           const AnimatedBackground(),
 
-          // ── Subtle top vignette so header text stays legible ────────────
+          // ── Top vignette — keeps header legible over glowing orbs ───────
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: 200,
+            height: 180,
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -47,19 +46,21 @@ class DashboardScreen extends ConsumerWidget {
             child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                // HUD header
+                // HUD header — greeting + glass capsules
                 const SliverToBoxAdapter(child: HudHeader()),
 
-                // Lyra AI Orb
+                // Lyra AI Orb — breathing centre card
                 const SliverToBoxAdapter(child: LyraOrbCard()),
 
-                // Today's Mission
+                // Today's Mission — full width
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  sliver: const SliverToBoxAdapter(child: TodaysMissionCard()),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 4),
+                  sliver: const SliverToBoxAdapter(
+                      child: TodaysMissionCard()),
                 ),
 
-                // Focus Timer + Quick Stats side by side
+                // Focus Timer + Quick Stats — side by side
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverToBoxAdapter(
@@ -74,87 +75,21 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
 
-                // Study Progress
+                // Study Progress — full width
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  sliver: const SliverToBoxAdapter(child: StudyProgressCard()),
+                  sliver: const SliverToBoxAdapter(
+                      child: StudyProgressCard()),
                 ),
 
-                // Bottom nav hint
-                SliverToBoxAdapter(
-                  child: _BottomNavHint()
-                      .animate(delay: 600.ms)
-                      .fadeIn(duration: 500.ms),
-                ),
-
-                // Safe bottom padding
-                const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+                // Bottom clearance for floating nav bar
+                // (pill ~62 px + bottom inset + margin = ~110 px total)
+                const SliverPadding(
+                    padding: EdgeInsets.only(bottom: 110)),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Pill row hinting at upcoming bottom nav tabs.
-class _BottomNavHint extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    const items = [
-      ('🏠', 'Home'),
-      ('📖', 'Chapters'),
-      ('📷', 'Scanner'),
-      ('🃏', 'Flashcards'),
-      ('👤', 'Profile'),
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          color: Colors.white.withOpacity(0.04),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: items.map((item) {
-            final isActive = item.$2 == 'Home';
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(item.$1, style: const TextStyle(fontSize: 20)),
-                const SizedBox(height: 3),
-                Text(
-                  item.$2,
-                  style: TextStyle(
-                    color: isActive
-                        ? AppColors.purple
-                        : Colors.white.withOpacity(0.3),
-                    fontSize: 10,
-                    fontWeight:
-                        isActive ? FontWeight.w700 : FontWeight.w400,
-                  ),
-                ),
-                if (isActive)
-                  Container(
-                    margin: const EdgeInsets.only(top: 3),
-                    width: 18,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
-                      gradient: const LinearGradient(
-                        colors: [AppColors.purple, AppColors.electricBlue],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          }).toList(),
-        ),
       ),
     );
   }
