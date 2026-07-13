@@ -695,36 +695,251 @@ function StudyScreen() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   SCREEN 2 — LYRA (AI Chat)
+   SCREEN 2 — LYRA CHAT
 ═══════════════════════════════════════════════════════════════════════════ */
-function LyraScreen() {
-  const rBase: CSSProperties = { position:"absolute", borderRadius:"50%", border:`1.2px solid ${C.purple}` };
+
+type MsgRole = "lyra" | "user";
+interface Msg { role: MsgRole; text: string; time: string; }
+
+const DUMMY_MSGS: Msg[] = [
+  { role:"lyra", text:"Hey Gautam! 👋 Ready to crush today's study session? I noticed you're on a 7-day streak — let's keep it going! 🔥", time:"9:14 AM" },
+  { role:"user", text:"Yes! Can you explain the Law of Conservation of Energy? I have a test tomorrow.", time:"9:15 AM" },
+  { role:"lyra", text:"Of course! ⚡\n\nThe Law of Conservation of Energy states that energy cannot be created or destroyed — only transformed from one form to another.\n\nThe total energy in an isolated system always remains constant.", time:"9:15 AM" },
+  { role:"user", text:"Can you give me a real-life example?", time:"9:16 AM" },
+  { role:"lyra", text:"Great question! 🎯 Think of a ball falling from a height:\n\n• At the top → max Potential Energy, zero Kinetic Energy\n• Mid-fall → PE converts to KE\n• Just before hitting the ground → zero PE, max KE\n\nThe total (PE + KE) stays constant throughout. Beautiful, right? ✨", time:"9:16 AM" },
+  { role:"user", text:"That makes so much sense! What about friction — doesn't it destroy energy?", time:"9:17 AM" },
+  { role:"lyra", text:"Sharp thinking! 🧠 Friction doesn't destroy energy — it converts mechanical energy into heat (thermal energy). The total energy is still conserved, just in a different form.\n\nThis is why your phone gets warm when you use it for a while. 📱🔥", time:"9:17 AM" },
+];
+
+function LyraAvatar({ size=28 }: { size?: number }) {
   return (
-    <div style={{ display:"flex", flexDirection:"column", alignItems:"center",
-      justifyContent:"center", flex:1, gap:22, padding:24 }}>
-      <div style={{ position:"relative", width:120, height:120, display:"flex",
-        alignItems:"center", justifyContent:"center" }}>
-        <div style={{ ...rBase, width:120, height:120, animation:"ring3 2.8s ease-in-out infinite" }}/>
-        <div style={{ ...rBase, width:96, height:96, animation:"ring2 2.8s ease-in-out 0.4s infinite" }}/>
-        <div style={{ ...rBase, width:78, height:78, animation:"ring1 2.8s ease-in-out 0.8s infinite" }}/>
-        <div style={{ width:62, height:62, borderRadius:"50%", zIndex:2, position:"relative",
-          background:"radial-gradient(circle at 35% 35%,#D4A5FF 0%,#7B2FBE 50%,#4A00E0 100%)",
-          boxShadow:`0 0 28px 6px ${hex(C.purple,0.7)},0 0 20px 3px ${hex(C.blue,0.3)}`,
-          display:"flex", alignItems:"center", justifyContent:"center",
-          animation:"breathe 2.8s ease-in-out infinite" }}>
-          <span style={{ color:"#fff", fontSize:26, fontWeight:700 }}>✦</span>
+    <div style={{ width:size, height:size, borderRadius:"50%", flexShrink:0, alignSelf:"flex-start",
+      background:"radial-gradient(circle at 35% 35%,#D4A5FF 0%,#7B2FBE 52%,#4A00E0 100%)",
+      boxShadow:`0 0 10px 2px ${hex(C.purple,0.55)},0 0 6px 1px ${hex(C.blue,0.25)}`,
+      display:"flex", alignItems:"center", justifyContent:"center",
+      animation:"breathe 2.8s ease-in-out infinite" }}>
+      <span style={{ color:"#fff", fontSize:size*0.42, fontWeight:700, lineHeight:1 }}>✦</span>
+    </div>
+  );
+}
+
+function LyraBubble({ msg, idx }: { msg: Msg; idx: number }) {
+  const lines = msg.text.split("\n");
+  return (
+    <div style={{ display:"flex", gap:8, alignItems:"flex-start", maxWidth:"82%",
+      alignSelf:"flex-start", animation:`fadeUp 0.35s ease-out ${idx*0.07}s both` }}>
+      <LyraAvatar size={28} />
+      <div>
+        <div style={{
+          backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)",
+          background:`linear-gradient(135deg,${hex(C.purple,0.26)},${hex(C.blue,0.10)})`,
+          border:`1px solid ${hex(C.purple,0.32)}`,
+          borderRadius:"4px 18px 18px 18px",
+          padding:"11px 14px",
+          boxShadow:`0 2px 16px ${hex(C.purple,0.18)},inset 0 1px 0 ${hex(C.w100,0.07)}`,
+        }}>
+          {lines.map((line, i) => (
+            line === ""
+              ? <div key={i} style={{ height:6 }} />
+              : <p key={i} style={{ color:"rgba(240,235,255,0.92)", fontSize:13,
+                  lineHeight:1.6, margin:0 }}>{line}</p>
+          ))}
+        </div>
+        <div style={{ color:C.w30, fontSize:10, marginTop:4, marginLeft:4 }}>{msg.time}</div>
+      </div>
+    </div>
+  );
+}
+
+function UserBubble({ msg, idx }: { msg: Msg; idx: number }) {
+  return (
+    <div style={{ display:"flex", justifyContent:"flex-end",
+      animation:`fadeUp 0.32s ease-out ${idx*0.07}s both` }}>
+      <div style={{ maxWidth:"76%" }}>
+        <div style={{
+          backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)",
+          background:`linear-gradient(135deg,${hex(C.w100,0.13)},${hex(C.w100,0.07)})`,
+          border:`1px solid ${hex(C.w100,0.18)}`,
+          borderRadius:"18px 4px 18px 18px",
+          padding:"11px 14px",
+          boxShadow:`inset 0 1px 0 ${hex(C.w100,0.1)}`,
+        }}>
+          <p style={{ color:"rgba(255,255,255,0.88)", fontSize:13, lineHeight:1.6, margin:0 }}>{msg.text}</p>
+        </div>
+        <div style={{ color:C.w30, fontSize:10, marginTop:4, textAlign:"right", marginRight:4 }}>{msg.time}</div>
+      </div>
+    </div>
+  );
+}
+
+function TypingIndicator() {
+  return (
+    <div style={{ display:"flex", gap:8, alignItems:"flex-start", alignSelf:"flex-start",
+      animation:"fadeUp 0.35s ease-out 0.55s both" }}>
+      <LyraAvatar size={28} />
+      <div style={{
+        backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)",
+        background:`linear-gradient(135deg,${hex(C.purple,0.24)},${hex(C.blue,0.09)})`,
+        border:`1px solid ${hex(C.purple,0.28)}`,
+        borderRadius:"4px 18px 18px 18px",
+        padding:"14px 18px",
+        display:"flex", gap:5, alignItems:"center",
+        boxShadow:`0 2px 16px ${hex(C.purple,0.15)}`,
+      }}>
+        {[0,1,2].map(i => (
+          <div key={i} style={{ width:7, height:7, borderRadius:"50%",
+            background:`linear-gradient(135deg,${C.purpleLt},${C.blue})`,
+            boxShadow:`0 0 6px ${hex(C.purple,0.6)}`,
+            animation:`dotBounce 1.1s ease-in-out ${i*0.18}s infinite` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LyraScreen() {
+  const [inputVal, setInputVal] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+
+      {/* ── Header ── */}
+      <div style={{ flexShrink:0, padding:"14px 18px 10px",
+        backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)",
+        background:`linear-gradient(to bottom,${hex(C.black,0.7)},${hex(C.black,0.0)})`,
+        display:"flex", alignItems:"center", gap:12,
+        animation:"fadeUp 0.4s ease-out both" }}>
+
+        {/* Orb + pulse rings */}
+        <div style={{ position:"relative", width:44, height:44, display:"flex",
+          alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+          <div style={{ position:"absolute", width:44, height:44, borderRadius:"50%",
+            border:`1px solid ${hex(C.purple,0.32)}`, animation:"ring3 2.8s ease-in-out infinite" }} />
+          <div style={{ position:"absolute", width:36, height:36, borderRadius:"50%",
+            border:`1px solid ${hex(C.purple,0.45)}`, animation:"ring2 2.8s ease-in-out 0.4s infinite" }} />
+          <div style={{ width:28, height:28, borderRadius:"50%", zIndex:1,
+            background:"radial-gradient(circle at 35% 35%,#D4A5FF 0%,#7B2FBE 52%,#4A00E0 100%)",
+            boxShadow:`0 0 14px 3px ${hex(C.purple,0.65)},0 0 8px 2px ${hex(C.blue,0.3)}`,
+            display:"flex", alignItems:"center", justifyContent:"center",
+            animation:"breathe 2.8s ease-in-out infinite" }}>
+            <span style={{ color:"#fff", fontSize:13, fontWeight:700 }}>✦</span>
+          </div>
+        </div>
+
+        {/* Name + status */}
+        <div style={{ flex:1 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:7 }}>
+            <span style={{ fontSize:18, fontWeight:800, letterSpacing:"-0.3px",
+              background:`linear-gradient(90deg,${C.purpleLt},${C.blueLt})`,
+              WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Lyra</span>
+            {/* Animated online dot */}
+            <div style={{ width:7, height:7, borderRadius:"50%", background:C.green,
+              boxShadow:`0 0 6px ${C.green}`, animation:"levelPulse 2s ease-in-out infinite" }} />
+            <span style={{ color:C.green, fontSize:10, fontWeight:600, letterSpacing:"0.3px" }}>Online</span>
+          </div>
+          <div style={{ color:C.w30, fontSize:11, marginTop:1 }}>Your personal AI study mentor</div>
+        </div>
+
+        {/* Info icon */}
+        <div style={{ width:34, height:34, borderRadius:10,
+          backdropFilter:"blur(12px)", WebkitBackdropFilter:"blur(12px)",
+          background:C.w07, border:`1px solid ${C.w15}`,
+          display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
+          <span style={{ color:C.w50, fontSize:15 }}>⋯</span>
         </div>
       </div>
-      <div style={{ textAlign:"center" }}>
-        <div style={{ fontSize:34, fontWeight:900, letterSpacing:"-0.5px",
-          background:`linear-gradient(90deg,${C.purpleLt},${C.blueLt})`,
-          WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Lyra</div>
-        <div style={{ color:C.w30, fontSize:14, marginTop:6 }}>Your Personal AI Study Mentor</div>
+
+      {/* ── Messages ── */}
+      <div ref={scrollRef} style={{ flex:1, overflowY:"auto", scrollbarWidth:"none",
+        WebkitOverflowScrolling:"touch", padding:"8px 14px",
+        display:"flex", flexDirection:"column", gap:14 }}>
+
+        {/* Date chip */}
+        <div style={{ alignSelf:"center", padding:"4px 14px", borderRadius:20,
+          background:C.w07, border:`1px solid ${C.w10}`,
+          color:C.w30, fontSize:10, fontWeight:600, letterSpacing:"0.5px" }}>
+          TODAY
+        </div>
+
+        {/* Chat messages */}
+        {DUMMY_MSGS.map((msg, i) =>
+          msg.role === "lyra"
+            ? <LyraBubble key={i} msg={msg} idx={i} />
+            : <UserBubble key={i} msg={msg} idx={i} />
+        )}
+
+        {/* Typing indicator */}
+        <TypingIndicator />
+
+        <div style={{ height:4 }} />
       </div>
-      <div style={{ padding:"12px 24px", borderRadius:24, textAlign:"center",
-        background:`linear-gradient(135deg,${hex(C.purple,0.28)},${hex(C.blueDk,0.14)})`,
-        border:`1px solid ${hex(C.purple,0.35)}`, color:C.w50, fontSize:13 }}>
-        Full AI chat interface coming next 💬
+
+      {/* ── Input bar ── */}
+      <div style={{ flexShrink:0, padding:"10px 14px 14px",
+        backdropFilter:"blur(28px)", WebkitBackdropFilter:"blur(28px)",
+        background:`linear-gradient(to top,${hex(C.black,0.85)},${hex(C.black,0.0)})` }}>
+
+        {/* Quick prompts */}
+        <div style={{ display:"flex", gap:6, marginBottom:10, overflowX:"auto", scrollbarWidth:"none" }}>
+          {["Explain a concept 🧠","Give me a quiz ✏️","Summarise notes 📋","Help me revise 🎯"].map(p => (
+            <button key={p} onClick={() => setInputVal(p)}
+              style={{ padding:"5px 12px", borderRadius:14, border:`1px solid ${hex(C.purple,0.28)}`,
+                background:hex(C.purple,0.10), color:hex(C.purpleLt,0.85),
+                fontSize:11, fontWeight:500, cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
+              {p}
+            </button>
+          ))}
+        </div>
+
+        {/* Text input row */}
+        <div style={{ display:"flex", alignItems:"flex-end", gap:10 }}>
+          {/* Input pill */}
+          <div style={{ flex:1, display:"flex", alignItems:"center", gap:8,
+            backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)",
+            background:`linear-gradient(135deg,${hex(C.purple,0.14)},${hex(C.blue,0.06)})`,
+            border:`1.5px solid ${hex(C.purple,0.38)}`,
+            borderRadius:22,
+            boxShadow:`0 0 18px ${hex(C.purple,0.22)},0 0 32px ${hex(C.blue,0.08)},inset 0 1px 0 ${hex(C.w100,0.08)}`,
+            padding:"10px 14px" }}>
+            <input
+              value={inputVal}
+              onChange={e => setInputVal(e.target.value)}
+              placeholder="Ask Lyra anything…"
+              style={{ flex:1, background:"none", border:"none", outline:"none",
+                color:"rgba(240,235,255,0.9)", fontSize:14,
+                fontFamily:"inherit", caretColor:C.purpleLt }}/>
+            {/* Mic icon */}
+            <span style={{ color:hex(C.purpleLt,0.5), fontSize:16, cursor:"pointer",
+              flexShrink:0 }}>🎤</span>
+          </div>
+
+          {/* Send button */}
+          <button
+            style={{ width:46, height:46, borderRadius:"50%", border:"none", cursor:"pointer", flexShrink:0,
+              background: inputVal.trim()
+                ? `linear-gradient(135deg,${C.purple},${C.blueDk})`
+                : hex(C.w100,0.08),
+              boxShadow: inputVal.trim()
+                ? `0 0 18px ${hex(C.purple,0.55)},0 0 8px ${hex(C.blue,0.3)}`
+                : "none",
+              display:"flex", alignItems:"center", justifyContent:"center",
+              transition:"all 0.25s ease",
+              border: inputVal.trim() ? "none" : `1px solid ${C.w15}` as any }}>
+            <span style={{ fontSize:18, transform:"rotate(45deg)", display:"block",
+              filter: inputVal.trim() ? "none" : "opacity(0.3)" }}>➤</span>
+          </button>
+        </div>
+
+        {/* Footer hint */}
+        <div style={{ color:C.w15, fontSize:10, textAlign:"center", marginTop:8, letterSpacing:"0.3px" }}>
+          Lyra is your personal AI study mentor — always here to help 🌟
+        </div>
       </div>
     </div>
   );
